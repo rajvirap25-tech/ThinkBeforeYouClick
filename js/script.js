@@ -16,52 +16,42 @@ function saveProgress(key, progress) {
     localStorage.setItem(storagePrefix + key, JSON.stringify(progress));
   } catch {
     storageAvailable = false;
-    document.querySelector('#save-status').textContent = 'Browser storage is unavailable. Progress will last for this visit.';
+    const status = document.querySelector('#save-status') || document.querySelector('#habit-status');
+    if (status) status.textContent = 'Browser storage is unavailable. Progress will last for this visit.';
   }
 }
 
 const menuToggle = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
+const dropdown = document.querySelector('.nav-dropdown');
 function closeMenu() {
   menuToggle.setAttribute('aria-expanded', 'false');
   navigation.classList.remove('open');
+  dropdown.open = false;
 }
 menuToggle.addEventListener('click', () => {
-  const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!expanded));
-  navigation.classList.toggle('open', !expanded);
+  const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+  menuToggle.setAttribute('aria-expanded', String(open));
+  navigation.classList.toggle('open', open);
 });
-navigation.addEventListener('click', event => {
-  if (event.target.closest('a')) closeMenu();
-});
+navigation.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('click', event => { if (!event.target.closest('.site-header')) closeMenu(); });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && navigation.classList.contains('open')) {
-    closeMenu();
-    menuToggle.focus();
+  if (event.key === 'Escape') {
+    if (dropdown.open) { dropdown.open = false; dropdown.querySelector('summary').focus(); }
+    else if (navigation.classList.contains('open')) { closeMenu(); menuToggle.focus(); }
   }
 });
-const navLinks = [...navigation.querySelectorAll('a')];
-const navSections = navLinks.map(link => document.querySelector(link.getAttribute('href')));
 function updateNavigation() {
   document.querySelector('.site-header').classList.toggle('scrolled', window.scrollY > 15);
   document.querySelector('.back-top').classList.toggle('visible', window.scrollY > 500);
-  let activeIndex = 0;
-  navSections.forEach((section, index) => {
-    if (section.getBoundingClientRect().top <= 160) activeIndex = index;
-  });
-  navLinks.forEach((link, index) => {
-    link.classList.toggle('active', index === activeIndex);
-    if (index === activeIndex) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  });
 }
 window.addEventListener('scroll', updateNavigation, { passive: true });
-window.addEventListener('resize', () => {
-  if (window.innerWidth > 800) closeMenu();
-});
+window.addEventListener('resize', () => { if (window.innerWidth > 1000) closeMenu(); });
 updateNavigation();
 document.querySelector('#year').textContent = new Date().getFullYear();
 
+if (document.querySelector("#post-topic")) {
 // A weighted, illustrative recommendation system.
 const feedTopics = [
   { name: 'Science', symbol: '✦', color: '#ece5fb', posts: ['The surprising science of everyday things', 'A closer look at the night sky', 'One experiment, a whole new perspective'] },
@@ -110,6 +100,10 @@ document.querySelector('#reset-feed').addEventListener('click', () => {
 });
 renderFeed();
 
+
+}
+
+if (document.querySelector("#habit-list")) {
 const habits = ['Set a daily screen-time limit', 'Take regular screen breaks', 'Put your phone away before bed', 'Choose positive, educational content', 'Verify information before sharing', 'Make time for something offline'];
 let habitProgress = readProgress('habits', habits.length);
 document.querySelector('#habit-list').innerHTML = habits.map((habit, index) => `<label class="habit-item"><input type="checkbox" data-habit="${index}" ${habitProgress[index] ? 'checked' : ''}><span>${habit}</span></label>`).join('');
@@ -132,6 +126,10 @@ document.querySelector('#reset-habits').addEventListener('click', () => {
 });
 updateHabits();
 
+
+}
+
+if (document.querySelector("#assessment-form")) {
 const assessmentQuestions = [
   { text: 'Do you check your phone immediately after waking up?', positive: false, tip: 'Try starting your morning with a short phone-free routine.' },
   { text: 'Do you scroll for longer than you planned?', positive: false, tip: 'Set a reminder before opening your favourite feed.' },
@@ -166,6 +164,10 @@ document.querySelector('#retake-assessment').addEventListener('click', () => {
   assessmentForm.querySelector('select').focus();
 });
 
+
+}
+
+if (document.querySelector("#quiz-panel")) {
 const quizQuestions = [
   { question: 'What does artificial intelligence learn from?', answers: ['Patterns in data', 'Only human emotions', 'Every thought you have'], correct: 0, explanation: 'AI systems learn patterns from data. Those patterns can help them make predictions or generate content.' },
   { question: 'What can influence your social media recommendations?', answers: ['Your phone case colour', 'Watch time, likes, and searches', 'Only the time of day'], correct: 1, explanation: 'Engagement signals, including watch time, likes, and searches, can influence recommendations.' },
@@ -226,6 +228,10 @@ quizNext.addEventListener('click', () => {
 });
 renderQuiz();
 
+
+}
+
+if (document.querySelector("#challenge-days")) {
 const challengeTasks = ['Reduce unnecessary scrolling', 'Take regular screen breaks', 'Keep meals phone-free', 'Verify before you share', 'Follow positive, educational content', 'Make time for an offline activity', 'Reflect on your digital habits'];
 let challengeProgress = readProgress('challenge', challengeTasks.length);
 document.querySelector('#challenge-days').innerHTML = challengeTasks.map((task, index) => `<label class="challenge-day"><strong>DAY ${index + 1}</strong><span>${task}</span><input type="checkbox" data-day="${index}" aria-label="Complete day ${index + 1}, ${task.toLowerCase()}" ${challengeProgress[index] ? 'checked' : ''}></label>`).join('');
@@ -247,3 +253,5 @@ document.querySelector('#reset-challenge').addEventListener('click', () => {
   updateChallenge();
 });
 updateChallenge();
+
+}
