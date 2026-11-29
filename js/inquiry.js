@@ -3,7 +3,6 @@
 (() => {
   const form = document.querySelector('#inquiry-form');
   if (!form) return;
-  const preview = document.querySelector('#message-preview');
   const status = document.querySelector('#inquiry-status');
   const phone = form.elements.phone;
   function indianNumber(value) {
@@ -46,7 +45,6 @@
 
   form.addEventListener('input', () => {
     validateFields();
-    preview.textContent = buildMessage();
     status.textContent = '';
     document.querySelector('#whatsapp-fallback').hidden = true;
   });
@@ -68,13 +66,7 @@
       await navigator.clipboard.writeText(buildMessage());
       status.textContent = 'Message copied. You can paste it into WhatsApp.';
     } catch {
-      const range = document.createRange();
-      range.selectNodeContents(preview);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      status.textContent = 'Your message is selected. Use your device’s Copy command, then paste into WhatsApp.';
+      status.textContent = 'Copy is unavailable in this browser. Use Continue to WhatsApp to open your prepared message.';
     }
   });
-  preview.textContent = buildMessage();
 })();
